@@ -1,33 +1,172 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DesertRose Perfumes — oud &amp; perfume house | Dubai</title>
-<meta name="description" content="Rare oud and attar, blended in Dubai">
-<link rel="stylesheet" href="styles.css"></head><body>
-<header><div class="logo">DesertRose<span>Perfumes</span></div>
-<button id="cartBtn">Cart (0)</button></header>
-<main><section class="hero"><div class="badge">Dubai · Middle East</div>
-<p class="arabic" lang="ar" dir="rtl">عطور الصحراء</p>
-<h1>Rare oud and attar, blended in Dubai</h1><p>DesertRose Perfumes — oud &amp; perfume house. Prices in AED. Order on WhatsApp, we reply within one working day.</p></section>
-<section class="slider" id="slider" aria-label="Featured slider"><div id="slides"></div>
-<button class="arrow" id="prev" aria-label="Previous">‹</button><button class="arrow" id="next" aria-label="Next">›</button>
-<div id="dots"></div></section>
-<p id="countdown">Limited offer ends soon</p>
-<div class="toolbar"><input id="search" type="search" placeholder="Search…" aria-label="Search">
-<select id="sort" aria-label="Sort"><option value="featured">Featured</option><option value="low">Price: low to high</option>
-<option value="high">Price: high to low</option><option value="name">Name A–Z</option></select></div>
-<div class="toolbar" id="cats"></div><p id="count"></p>
-<section class="grid" id="grid"></section>
-<section class="testis"><h2>What customers say</h2>
-<p class="testi on">“Luxury quality and warm, professional service.” — Fatima, Dubai</p>
-<p class="testi">“Booked on WhatsApp in minutes, everything was perfect.” — Khalid, Dubai</p>
-<p class="testi">“A truly premium experience from start to finish.” — Sara, Riyadh</p></section>
-<section class="admin"><h2>Admin — add item</h2><p>Saved in this browser only (localStorage). Real shared admin needs a backend.</p>
-<form id="adminForm"><input id="aName" placeholder="Item name" required><input id="aCat" placeholder="Category">
-<input id="aPrice" type="number" min="0" step="0.01" placeholder="Price AED"><input id="aDesc" placeholder="Short description">
-<button type="submit">Add item</button></form></section></main>
-<aside id="drawer"><h2>Your cart</h2><div id="cartItems"></div>
-<p id="cartTotal"></p><button id="checkout">Order on WhatsApp</button></aside>
-<div id="qv"><div id="qvCard"><button id="qvClose" aria-label="Close">×</button><div id="qvBody"></div></div></div>
-<footer><strong>DesertRose Perfumes</strong> · Dubai · WhatsApp: +92 301 2481127 ·
-Email: <a href="mailto:aibcsuleman2105@gmail.com">aibcsuleman2105@gmail.com</a><br>Demo storefront — orders are confirmed on WhatsApp before payment.</footer>
-<script src="data.js"></script><script src="app.js"></script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DesertRose Perfumes — Oud &amp; Perfume House, Dubai</title>
+<meta name="description" content="DesertRose is a Dubai oud and perfume house. Blend your own scent note by note, or choose from the house collection. Prices in AED.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Playfair+Display:ital,wght@1,400;1,500;1,600&family=Inter:wght@300;400;500;600&family=Amiri:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header id="nav">
+  <a class="brand" href="#top">DESERT<em>rose</em> <span class="arabic" lang="ar">عطر</span></a>
+  <nav id="nav-links">
+    <a href="#builder">Blend Bar</a>
+    <a href="#collection">Collection</a>
+    <a href="#house">The House</a>
+    <a href="#order">Order</a>
+  </nav>
+  <div class="nav-actions">
+    <button id="cart-btn" aria-label="Open your bag">Bag <span id="cart-badge">0</span></button>
+    <button id="burger" aria-label="Menu">☰</button>
+  </div>
+</header>
+
+<div class="hero-pin" id="top">
+  <section class="hero" id="hero">
+    <img class="hero-img" id="hero-img" src="assets/hero.jpg" alt="Ornate oud perfume bottle with agarwood and amber resin in low golden light">
+    <div class="hero-shade" id="hero-shade"></div>
+    <div class="hero-text" id="hero-text">
+      <p class="eyebrow">Dubai · Oud &amp; Perfume House · <span class="arabic" lang="ar">وردة الصحراء</span></p>
+      <h1>SCENT,<br>BLENDED <em>like a signature.</em></h1>
+      <p class="hero-sub">Rare oud, Taif rose and warm amber — composed by our perfumers, or blended by you at the Blend Bar.</p>
+      <div class="hero-btns">
+        <a href="#builder" class="btn gold">Blend your perfume</a>
+        <a href="#collection" class="btn ghost">Shop the collection</a>
+      </div>
+    </div>
+    <div class="hero-meta" id="hero-meta"><span>Extrait de parfum</span><span>Blended in Dubai</span><span>Prices in AED</span></div>
+  </section>
+</div>
+
+<div class="marquee" aria-hidden="true"><div class="marquee-track">
+  <span>Pure oud</span><i>◆</i><span>Taif rose</span><i>◆</i><span>Hand-blended</span><i>◆</i><span>Dubai</span><i>◆</i><span class="arabic" lang="ar">عطر فاخر</span><i>◆</i>
+  <span>Pure oud</span><i>◆</i><span>Taif rose</span><i>◆</i><span>Hand-blended</span><i>◆</i><span>Dubai</span><i>◆</i><span class="arabic" lang="ar">عطر فاخر</span><i>◆</i>
+</div></div>
+
+<section class="builder" id="builder">
+  <div class="sec-head reveal">
+    <p class="eyebrow">The Blend Bar · <span class="arabic" lang="ar">اصنع عطرك</span></p>
+    <h2>COMPOSE <em>your own عطر</em></h2>
+    <p>Choose your base notes, pick a size, set the intensity. Your bottle and price update as you blend. <span id="capacity-note">A blend holds 2 to 5 notes.</span></p>
+  </div>
+  <div class="builder-grid">
+    <div class="builder-left reveal">
+      <h3 class="step-label"><span>01</span> Base notes</h3>
+      <div class="note-pills" id="note-pills" role="group" aria-label="Choose base notes"></div>
+      <h3 class="step-label"><span>02</span> Bottle size</h3>
+      <div class="size-row" id="size-row" role="group" aria-label="Choose bottle size"></div>
+      <h3 class="step-label"><span>03</span> Intensity <em id="intensity-name">— balanced</em></h3>
+      <input type="range" id="intensity" min="1" max="5" step="1" value="3" aria-label="Perfume intensity from 1 soft to 5 bold">
+      <div class="intensity-scale"><span>Soft</span><span>Balanced</span><span>Bold</span></div>
+      <p class="demo-note">Demo prices in AED — the house confirms your final price on WhatsApp before blending.</p>
+    </div>
+    <aside class="bottle-panel reveal">
+      <div class="bottle-visual" id="bottle-visual">
+        <img src="assets/bottle.jpg" alt="Your DesertRose blend bottle with a gold cap">
+        <div class="bottle-glow" id="bottle-glow"></div>
+        <div class="bottle-label">
+          <span class="bl-house">DESERTROSE</span>
+          <strong id="bl-title">Your blend</strong>
+          <span id="bl-notes">No notes yet</span>
+          <span id="bl-meta">50 ml · Intensity 3/5</span>
+        </div>
+      </div>
+      <div class="plate-row"><span>Your blend</span><strong id="blend-price">AED 0</strong></div>
+      <div class="progress"><div id="progress-bar"></div></div>
+      <p id="blend-hint">Pick at least 2 notes to begin your blend.</p>
+      <button id="add-blend" class="btn gold full" disabled>Add my blend to cart</button>
+    </aside>
+  </div>
+</section>
+
+<section class="menu-sec" id="collection">
+  <div class="sec-head row reveal">
+    <div>
+      <p class="eyebrow">The House Collection</p>
+      <h2>BOTTLED <em>in Dubai</em></h2>
+      <p class="demo-note left">Demo prices in AED, 50 ml extrait unless noted.</p>
+    </div>
+    <div class="rail-btns">
+      <button id="rail-prev" aria-label="Previous perfumes">←</button>
+      <button id="rail-next" aria-label="Next perfumes">→</button>
+    </div>
+  </div>
+  <div class="tabs reveal" id="family-tabs">
+    <button class="tab active" data-family="all">All</button>
+    <button class="tab" data-family="oud">Oud</button>
+    <button class="tab" data-family="floral">Floral</button>
+    <button class="tab" data-family="warm">Warm &amp; Amber</button>
+  </div>
+  <div class="rail" id="rail"></div>
+  <p class="rail-hint">Drag or use the arrows</p>
+</section>
+
+<section class="story" id="house">
+  <div class="story-img reveal"><img src="assets/atelier.jpg" alt="Shelves of cut-glass perfume decanters at the DesertRose atelier" loading="lazy"></div>
+  <div class="story-text reveal">
+    <p class="eyebrow">The House · <span class="arabic" lang="ar">بيت العطر</span></p>
+    <h2>ONE ATELIER.<br><em>Thirty rare oils.</em></h2>
+    <p>DesertRose began as a single counter in old Dubai, blending oud oil by hand for families who wanted a scent no one else wore. We still work the same way: small batches, real agarwood, rose picked at dawn.</p>
+    <p>No loud logos. No scent that needs explaining twice. Just the desert, in a bottle.</p>
+    <div class="stats">
+      <div><strong>30+</strong><span>rare oils</span></div>
+      <div><strong>14</strong><span>days macerated</span></div>
+      <div><strong>1</strong><span>atelier, Dubai</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="ritual">
+  <figure class="reveal"><img src="assets/bakhoor-chips.jpg" alt="Bakhoor wood chips ready for the burner" loading="lazy"><figcaption>The bakhoor ritual</figcaption></figure>
+  <div class="ritual-text reveal">
+    <p class="eyebrow">Before the perfume</p>
+    <h2>SMOKE FIRST,<br><em>then scent.</em></h2>
+    <p>In the Gulf, fragrance starts with bakhoor — scented wood smoke drawn through hair and cloth. Layer your DesertRose extrait over it, and the oud lasts from morning majlis to midnight.</p>
+    <a href="#collection" class="btn ghost">Try Bakhoor Nights</a>
+  </div>
+</section>
+
+<section class="reserve" id="order">
+  <img class="reserve-bg" src="assets/atelier.jpg" alt="" loading="lazy">
+  <div class="reserve-shade"></div>
+  <div class="reserve-card reveal">
+    <p class="eyebrow">Order</p>
+    <h2>YOUR BAG, <em>confirmed by hand</em></h2>
+    <p id="order-summary">Your bag is empty — blend a perfume or add one from the collection.</p>
+    <form id="order-form">
+      <label>Name<input required id="o-name" placeholder="Your name" autocomplete="name"></label>
+      <div class="form-row">
+        <label>City<input required id="o-city" placeholder="Dubai" autocomplete="address-level2"></label>
+        <label>Delivery<select id="o-delivery"><option>Courier in UAE</option><option>Collect from atelier</option><option>International shipping</option></select></label>
+      </div>
+      <button class="btn gold full" type="submit" id="order-submit" disabled>Send order on WhatsApp</button>
+      <p class="demo-note">This opens WhatsApp with your order filled in — nothing is charged until the house confirms price and delivery.</p>
+    </form>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-brand">DESERT<em>rose</em></div>
+  <p class="arabic footer-arabic" lang="ar">وردة الصحراء للعطور</p>
+  <p>Oud &amp; Perfume House · Dubai, UAE · Prices in AED (demo)</p>
+  <p><a href="https://wa.me/923012481127">WhatsApp 0301-2481127</a> · <a href="mailto:aibcsuleman2105@gmail.com">aibcsuleman2105@gmail.com</a></p>
+</footer>
+
+<div id="drawer-shade"></div>
+<aside id="drawer" aria-label="Your bag">
+  <div class="drawer-head"><h3>Your <em>bag</em></h3><button id="drawer-close" aria-label="Close bag">✕</button></div>
+  <ul id="drawer-list"></ul>
+  <p id="drawer-empty">Your bag is empty. Blend a perfume to begin.</p>
+  <div class="drawer-foot">
+    <div class="plate-row"><span>Total</span><strong id="drawer-total">AED 0</strong></div>
+    <button id="drawer-order" class="btn gold full" disabled>Order on WhatsApp</button>
+    <p class="demo-note">Demo prices — confirmed by the house on WhatsApp.</p>
+  </div>
+</aside>
+<div id="toast" role="status"></div>
+<script src="app.js"></script>
+</body>
+</html>

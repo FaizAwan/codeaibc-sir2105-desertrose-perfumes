@@ -1,87 +1,288 @@
+'use strict';
+/* DesertRose Perfumes — Blend Bar + collection + bag.
+   Price logic is pure and exported so it can be tested in Node. */
 
-const KEY='21-desertrose-perfumes-admin-items'; const WA='923012481127';
-let cart=[]; let items=[...window.SITE_ITEMS];
-try{ const saved=JSON.parse(localStorage.getItem(KEY)||'[]'); items=items.concat(saved);}catch(e){}
-const $=s=>document.querySelector(s);
-function money(n){return 'AED '+Number(n).toLocaleString('en-US');}
-function cats(){return ['All',...new Set(items.map(i=>i.cat))];}
-function renderCats(){ $('#cats').innerHTML=cats().map(c=>`<button class="chip" data-cat="${c}">${c}</button>`).join('');
- document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{document.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));b.classList.add('on');render();});
- const first=document.querySelector('.chip'); if(first)first.classList.add('on'); }
-function current(){ const q=($('#search').value||'').toLowerCase();
- const cat=(document.querySelector('.chip.on')||{}).dataset?.cat||'All';
- let list=items.filter(i=>(cat==='All'||i.cat===cat)&&(i.name+' '+i.cat+' '+i.desc).toLowerCase().includes(q));
- const pr=$('#priceRange'); if(pr) list=list.filter(i=>i.price<=Number(pr.value));
- const s=$('#sort').value; if(s==='low')list.sort((a,b)=>a.price-b.price); if(s==='high')list.sort((a,b)=>b.price-a.price);
- if(s==='name')list.sort((a,b)=>a.name.localeCompare(b.name)); return list; }
-function render(){ const list=current();
- $('#grid').innerHTML=list.length?list.map(i=>`<article class="card reveal"><button class="wish heart" aria-label="Wishlist" onclick="toggleWish('${i.name.replace(/'/g,"\\'")}',this)">${wishlist().includes(i.name)?'♥':'♡'}</button><div class="art" onclick="quickView('${i.name.replace(/'/g,"\\'")}')">${i.emoji||'✦'}</div>
- <span class="tag">${i.cat}</span><h3>${i.name}</h3><p>${i.desc}</p>
- <div class="row"><strong>${i.price===0?'Free':money(i.price)}</strong>
- <button onclick="addToCart('${i.name.replace(/'/g,"\\'")}',${i.price})">${window.SITE_MODE==='booking'?'Book':'Add to cart'}</button></div></article>`).join('')
- :'<p class="empty">No results. Try another search.</p>';
- $('#count').textContent=list.length+' items'; }
-function toast(msg){ const t=document.createElement('div'); t.className='toast'; t.textContent=msg; document.body.appendChild(t); requestAnimationFrame(()=>t.classList.add('show')); setTimeout(()=>{t.classList.remove('show'); setTimeout(()=>t.remove(),300);},2400); }
-function addToCart(name,price){ const f=cart.find(c=>c.name===name); if(f)f.qty++; else cart.push({name,price,qty:1}); renderCart(); toast(name+' added'); }
-const WKEY='21-desertrose-perfumes-wishlist';
-function wishlist(){ try{return JSON.parse(localStorage.getItem(WKEY)||'[]');}catch(e){return[];} }
-function toggleWish(name,btn){ let w=wishlist(); const on=w.includes(name);
- w=on?w.filter(x=>x!==name):[...w,name]; localStorage.setItem(WKEY,JSON.stringify(w));
- if(btn){btn.textContent=w.includes(name)?'♥':'♡'; btn.classList.toggle('on',w.includes(name));}
- toast(on?'Removed from wishlist':'Saved to wishlist'); }
-function quickView(name){ const i=items.find(x=>x.name===name); if(!i)return;
- $('#qvBody').innerHTML=`<div class="art">${i.emoji||'✦'}</div><span class="tag">${i.cat}</span><h3>${i.name}</h3><p>${i.desc}</p><p><strong>${i.price===0?'Free':money(i.price)}</strong></p><div class="row"><button onclick="addToCart('${i.name.replace(/'/g,"\\'")}',${i.price})">${window.SITE_MODE==='booking'?'Book now':'Add to cart'}</button><button class="wish" onclick="toggleWish('${i.name.replace(/'/g,"\\'")}',this)">${wishlist().includes(i.name)?'♥':'♡'}</button></div>`;
- $('#qv').classList.add('open'); }
-function renderCart(){ const n=cart.reduce((a,c)=>a+c.qty,0), total=cart.reduce((a,c)=>a+c.qty*c.price,0);
- $('#cartBtn').textContent=`Cart (${n}) · ${money(total)}`;
- $('#cartItems').innerHTML=cart.length?cart.map((c,i)=>`<div class="row"><span>${c.name} × ${c.qty}</span><span>${money(c.price*c.qty)} <button onclick="removeItem(${i})">×</button></span></div>`).join(''):'<p>Your cart is empty.</p>';
- $('#cartTotal').textContent='Total: '+money(total); }
-function removeItem(i){cart.splice(i,1);renderCart();}
-function checkout(){ if(!cart.length){alert('Cart is empty');return;}
- const lines=cart.map(c=>`• ${c.name} × ${c.qty} = ${money(c.price*c.qty)}`);
- const total=cart.reduce((a,c)=>a+c.qty*c.price,0);
- const msg=`Hello DesertRose Perfumes, I would like to order/book:\n${lines.join('\n')}\nTotal: ${money(total)}\nName: \nAddress/Date: `;
- window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(msg),'_blank'); }
-document.addEventListener('DOMContentLoaded',()=>{ renderCats(); render(); renderCart();
- $('#search').addEventListener('input',render); $('#sort').addEventListener('change',render);
- $('#cartBtn').onclick=()=>$('#drawer').classList.toggle('open');
- $('#checkout').onclick=checkout;
- // Featured slider: auto-play, arrows, dots, swipe
- const slides=items.slice(0,4); let cur=0, timer;
- $('#slides').innerHTML=slides.map((i,n)=>`<div class="slide${n===0?' on':''}"><div class="slideArt">${i.emoji||'✦'}</div><div><span class="tag">Featured · ${i.cat}</span><h2>${i.name}</h2><p>${i.desc}</p><strong>${i.price===0?'Free':money(i.price)}</strong> <button onclick="quickView('${i.name.replace(/'/g,"\\'")}')">Quick view</button></div></div>`).join('');
- $('#dots').innerHTML=slides.map((_,n)=>`<button class="dot${n===0?' on':''}" aria-label="Slide ${n+1}"></button>`).join('');
- function go(n){ cur=(n+slides.length)%slides.length;
-   document.querySelectorAll('.slide').forEach((el,k)=>el.classList.toggle('on',k===cur));
-   document.querySelectorAll('.dot').forEach((el,k)=>el.classList.toggle('on',k===cur)); }
- function auto(){ clearInterval(timer); timer=setInterval(()=>go(cur+1),3500); }
- $('#prev').onclick=()=>{go(cur-1);auto();}; $('#next').onclick=()=>{go(cur+1);auto();};
- document.querySelectorAll('.dot').forEach((d,n)=>d.onclick=()=>{go(n);auto();});
- let tx=null; const sl=$('#slider');
- sl.addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});
- sl.addEventListener('touchend',e=>{ if(tx===null)return; const dx=e.changedTouches[0].clientX-tx;
-   if(Math.abs(dx)>40) go(cur+(dx<0?1:-1)); tx=null; auto(); },{passive:true});
- sl.addEventListener('mouseenter',()=>clearInterval(timer)); sl.addEventListener('mouseleave',auto); auto();
- // Reveal on scroll
- const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in');}),{threshold:.12});
- document.querySelectorAll('.reveal,.hero').forEach(el=>io.observe(el));
- const mo=new MutationObserver(()=>document.querySelectorAll('.reveal:not(.in)').forEach(el=>io.observe(el)));
- mo.observe($('#grid'),{childList:true});
- // Countdown deal (if present)
- const cd=$('#countdown'); if(cd){ const end=Date.now()+1000*60*60*26;
-   setInterval(()=>{ let d=Math.max(0,end-Date.now()); const h=Math.floor(d/3.6e6),m=Math.floor(d%3.6e6/6e4),sec=Math.floor(d%6e4/1e3);
-     cd.textContent=`Deal ends in ${h}h ${String(m).padStart(2,'0')}m ${String(sec).padStart(2,'0')}s`; },1000); }
- // Testimonial slider (if present)
- const ts=document.querySelectorAll('.testi'); if(ts.length){ let ti=0;
-   setInterval(()=>{ ts[ti].classList.remove('on'); ti=(ti+1)%ts.length; ts[ti].classList.add('on'); },4200); }
- const pr=$('#priceRange'); if(pr){ const lab=$('#priceLabel');
-   const upd=()=>{lab.textContent='Max AED '+Number(pr.value).toLocaleString('en-US'); render();};
-   pr.addEventListener('input',upd); lab.textContent='Max AED '+Number(pr.value).toLocaleString('en-US'); }
- $('#qvClose').onclick=()=>$('#qv').classList.remove('open');
- $('#qv').addEventListener('click',e=>{if(e.target.id==='qv')e.target.classList.remove('open');});
- $('#adminForm').addEventListener('submit',e=>{e.preventDefault();
-  const item={name:$('#aName').value.trim(),cat:$('#aCat').value.trim()||'New',price:Number($('#aPrice').value||0),desc:$('#aDesc').value.trim(),emoji:'✦'};
-  if(!item.name)return; items.push(item);
-  let saved=[]; try{saved=JSON.parse(localStorage.getItem(KEY)||'[]');}catch(err){}
-  saved.push(item); localStorage.setItem(KEY,JSON.stringify(saved));
-  e.target.reset(); renderCats(); render(); toast('Item added (saved in this browser)');});
-});
+const NOTES = [
+  { id: 'oud',        name: 'Oud',        arabic: 'عود',      price: 90 },
+  { id: 'saffron',    name: 'Saffron',    arabic: 'زعفران',   price: 85 },
+  { id: 'leather',    name: 'Leather',    arabic: 'جلد',      price: 65 },
+  { id: 'amber',      name: 'Amber',      arabic: 'عنبر',     price: 60 },
+  { id: 'rose',       name: 'Taif Rose',  arabic: 'ورد',      price: 55 },
+  { id: 'musk',       name: 'White Musk', arabic: 'مسك',      price: 50 },
+  { id: 'sandalwood', name: 'Sandalwood', arabic: 'صندل',     price: 45 },
+  { id: 'vanilla',    name: 'Vanilla',    arabic: 'فانيليا',  price: 40 },
+];
+const SIZES = [
+  { ml: 30,  base: 180, factor: 0.7, label: 'Travel' },
+  { ml: 50,  base: 260, factor: 1,   label: 'Signature' },
+  { ml: 100, base: 420, factor: 1.7, label: 'Grand' },
+];
+const MIN_NOTES = 2, MAX_NOTES = 5;
+const INTENSITY_NAMES = ['', 'soft', 'gentle', 'balanced', 'rich', 'bold'];
+
+/* Live blend price in AED, rounded to the nearest 5.
+   notes: array of note ids · sizeMl: 30/50/100 · intensity: 1..5 */
+function calcBlendPrice(noteIds, sizeMl, intensity) {
+  const size = SIZES.find(s => s.ml === sizeMl) || SIZES[1];
+  const notesTotal = noteIds.reduce((sum, id) => {
+    const n = NOTES.find(x => x.id === id);
+    return sum + (n ? n.price : 0);
+  }, 0);
+  const intensityExtra = (Math.min(5, Math.max(1, intensity)) - 1) * 15;
+  const raw = size.base + notesTotal * size.factor + intensityExtra;
+  return Math.round(raw / 5) * 5;
+}
+
+const PRODUCTS = [
+  { id: 'oud-royale',    name: 'Oud Royale',    family: 'oud',    notes: 'Cambodi oud · amber resin · gold musk', price: 540, img: 'assets/oud-royale.jpg' },
+  { id: 'midnight-oud',  name: 'Midnight Oud',  family: 'oud',    notes: 'Smoked agarwood · leather · black amber', price: 495, img: 'assets/midnight-oud.jpg' },
+  { id: 'desert-rose',   name: 'Desert Rose',   family: 'floral', notes: 'Taif rose · saffron · soft oud', price: 420, img: 'assets/desert-rose.jpg' },
+  { id: 'rose-noir',     name: 'Rose Noir',     family: 'floral', notes: 'Dark rose petals · patchouli · musk', price: 385, img: 'assets/rose-noir.jpg' },
+  { id: 'amber-dusk',    name: 'Amber Dusk',    family: 'warm',   notes: 'Warm amber · incense smoke · sandalwood', price: 460, img: 'assets/amber-dusk.jpg' },
+  { id: 'golden-attar',  name: 'Golden Attar',  family: 'warm',   notes: 'Pure attar oil · oud chips · honeyed amber', price: 310, img: 'assets/golden-attar.jpg' },
+  { id: 'musk-al-layl',  name: 'Musk Al Layl',  family: 'warm',   notes: 'White musk · vanilla · night jasmine', price: 355, img: 'assets/musk-al-layl.jpg' },
+  { id: 'bakhoor-nights',name: 'Bakhoor Nights',family: 'oud',    notes: 'Bakhoor smoke · oud wood · amber', price: 275, img: 'assets/bakhoor-nights.jpg' },
+];
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = { NOTES, SIZES, PRODUCTS, calcBlendPrice, MIN_NOTES, MAX_NOTES };
+}
+
+/* ---------------- Browser only below ---------------- */
+if (typeof document !== 'undefined') {
+  const $ = s => document.querySelector(s);
+  const aed = n => 'AED ' + n.toLocaleString('en-US');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* Nav shrink/blur + burger */
+  const nav = $('#nav');
+  addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 60), { passive: true });
+  $('#burger').onclick = () => $('#nav-links').classList.toggle('open');
+  document.querySelectorAll('#nav-links a').forEach(a => a.onclick = () => $('#nav-links').classList.remove('open'));
+
+  /* Pinned hero scroll-zoom */
+  const heroPin = $('.hero-pin'), heroImg = $('#hero-img'), heroText = $('#hero-text'),
+        heroShade = $('#hero-shade'), heroMeta = $('#hero-meta');
+  let ticking = false;
+  function heroZoom() {
+    ticking = false;
+    if (reducedMotion) return;
+    const total = heroPin.offsetHeight - innerHeight;
+    const p = Math.min(1, Math.max(0, scrollY / total));
+    heroImg.style.transform = 'scale(' + (1.02 + p * 0.5) + ')';
+    heroImg.style.objectPosition = 'center ' + (55 - p * 12) + '%';
+    const fade = Math.max(0, 1 - p * 1.9);
+    heroText.style.opacity = fade;
+    heroText.style.transform = 'translateY(' + (-p * 90) + 'px)';
+    heroMeta.style.opacity = fade;
+    heroShade.style.background =
+      'linear-gradient(90deg,rgba(23,16,9,' + (0.82 + p * 0.12) + '),rgba(23,16,9,' + (0.25 + p * 0.4) + ') 55%,rgba(23,16,9,' + (0.05 + p * 0.45) + ')),' +
+      'linear-gradient(180deg,rgba(23,16,9,.5),transparent 38%,rgba(23,16,9,.94) 92%)';
+  }
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(heroZoom); } }, { passive: true });
+  heroZoom();
+
+  /* Reveal on scroll */
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+  }), { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  /* Toast */
+  let toastTimer;
+  function toast(msg) {
+    const t = $('#toast'); t.textContent = msg; t.classList.add('on');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 2600);
+  }
+
+  /* ---------- Cart ---------- */
+  const cart = new Map(); // id -> {id,name,detail,price,qty,img}
+  function cartCount() { return [...cart.values()].reduce((s, i) => s + i.qty, 0); }
+  function cartTotal() { return [...cart.values()].reduce((s, i) => s + i.price * i.qty, 0); }
+
+  function addToCart(item) {
+    const existing = cart.get(item.id);
+    if (existing) existing.qty += 1;
+    else cart.set(item.id, Object.assign({ qty: 1 }, item));
+    renderCart(true);
+    toast(item.name + ' added to your bag');
+  }
+
+  function renderCart(bump) {
+    const items = [...cart.values()];
+    const badge = $('#cart-badge');
+    badge.textContent = cartCount();
+    if (bump) { badge.classList.add('bump'); setTimeout(() => badge.classList.remove('bump'), 320); }
+    $('#drawer-total').textContent = aed(cartTotal());
+    $('#drawer-empty').style.display = items.length ? 'none' : 'block';
+    $('#drawer-order').disabled = !items.length;
+    $('#order-submit').disabled = !items.length;
+    $('#order-summary').textContent = items.length
+      ? 'Your bag: ' + cartCount() + ' item' + (cartCount() > 1 ? 's' : '') + ', ' + aed(cartTotal()) + ' (demo prices). Tell us where it goes.'
+      : 'Your bag is empty — blend a perfume or add one from the collection.';
+    $('#drawer-list').innerHTML = items.map(i =>
+      '<li><img src="' + i.img + '" alt="">' +
+      '<div class="di-info"><strong>' + i.name + '</strong><span>' + i.detail + '</span>' +
+      '<span class="di-price">' + aed(i.price * i.qty) + '</span>' +
+      '<div class="stepper"><button data-dec="' + i.id + '" aria-label="One less ' + i.name + '">−</button>' +
+      '<b>' + i.qty + '</b>' +
+      '<button data-inc="' + i.id + '" aria-label="One more ' + i.name + '">+</button></div></div>' +
+      '<button class="remove" data-remove="' + i.id + '" aria-label="Remove ' + i.name + '">✕</button></li>'
+    ).join('');
+    document.querySelectorAll('[data-inc]').forEach(b => b.onclick = () => { cart.get(b.dataset.inc).qty++; renderCart(true); });
+    document.querySelectorAll('[data-dec]').forEach(b => b.onclick = () => {
+      const it = cart.get(b.dataset.dec);
+      it.qty--; if (it.qty <= 0) cart.delete(it.id);
+      renderCart(false);
+    });
+    document.querySelectorAll('[data-remove]').forEach(b => b.onclick = () => { cart.delete(b.dataset.remove); renderCart(false); toast('Removed from your bag'); });
+  }
+
+  /* ---------- Perfume builder ---------- */
+  const blend = { notes: new Set(['oud', 'rose']), sizeMl: 50, intensity: 3 };
+
+  $('#note-pills').innerHTML = NOTES.map(n =>
+    '<button class="note-pill" data-note="' + n.id + '" aria-pressed="false">' +
+    '<span class="arabic" lang="ar">' + n.arabic + '</span>' + n.name +
+    '<small>+' + aed(n.price) + '</small></button>'
+  ).join('');
+  $('#size-row').innerHTML = SIZES.map(s =>
+    '<button class="size-btn" data-size="' + s.ml + '" aria-pressed="false">' +
+    '<strong>' + s.ml + ' ml</strong><span>' + s.label + '</span></button>'
+  ).join('');
+
+  document.querySelectorAll('[data-note]').forEach(b => b.onclick = () => {
+    const id = b.dataset.note;
+    if (blend.notes.has(id)) blend.notes.delete(id);
+    else {
+      if (blend.notes.size >= MAX_NOTES) { toast('A blend holds at most ' + MAX_NOTES + ' notes — remove one first'); return; }
+      blend.notes.add(id);
+    }
+    renderBlend();
+  });
+  document.querySelectorAll('[data-size]').forEach(b => b.onclick = () => { blend.sizeMl = +b.dataset.size; renderBlend(); });
+  $('#intensity').addEventListener('input', e => { blend.intensity = +e.target.value; renderBlend(); });
+
+  function blendName(noteIds) {
+    const names = noteIds.map(id => NOTES.find(n => n.id === id).name);
+    if (!names.length) return 'Your blend';
+    if (names.length === 1) return names[0] + ' Solo';
+    return names[0] + ' & ' + names[names.length - 1];
+  }
+
+  function renderBlend() {
+    const noteIds = [...blend.notes];
+    const price = calcBlendPrice(noteIds, blend.sizeMl, blend.intensity);
+    document.querySelectorAll('[data-note]').forEach(b => {
+      const on = blend.notes.has(b.dataset.note);
+      b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
+    });
+    document.querySelectorAll('[data-size]').forEach(b => {
+      const on = +b.dataset.size === blend.sizeMl;
+      b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
+    });
+    $('#intensity-name').textContent = '— ' + INTENSITY_NAMES[blend.intensity];
+    $('#bl-title').textContent = blendName(noteIds);
+    $('#bl-notes').textContent = noteIds.length
+      ? noteIds.map(id => NOTES.find(n => n.id === id).name).join(' · ')
+      : 'No notes yet';
+    $('#bl-meta').textContent = blend.sizeMl + ' ml · Intensity ' + blend.intensity + '/5';
+    $('#bottle-glow').style.opacity = 0.12 + blend.intensity * 0.15;
+    $('#blend-price').textContent = aed(price);
+    $('#progress-bar').style.width = Math.min(100, noteIds.length / MIN_NOTES * 100) + '%';
+
+    const hint = $('#blend-hint'), note = $('#capacity-note');
+    if (noteIds.length === 0) { hint.textContent = 'Pick at least 2 notes to begin your blend.'; note.textContent = 'A blend holds 2 to 5 notes.'; }
+    else if (noteIds.length < MIN_NOTES) { hint.textContent = 'One more note and your blend is ready.'; note.textContent = (MAX_NOTES - noteIds.length) + ' note places left.'; }
+    else if (noteIds.length >= MAX_NOTES) { hint.textContent = 'A full, complex blend. The perfumer will be impressed.'; note.textContent = 'Your blend is full — 5 notes.'; }
+    else { hint.textContent = 'Beautiful. Add it to your bag, or keep blending.'; note.textContent = (MAX_NOTES - noteIds.length) + ' note places left.'; }
+    $('#add-blend').disabled = noteIds.length < MIN_NOTES;
+  }
+
+  $('#add-blend').onclick = () => {
+    const noteIds = [...blend.notes].sort();
+    addToCart({
+      id: 'blend-' + noteIds.join('-') + '-' + blend.sizeMl + '-' + blend.intensity,
+      name: 'My Blend — ' + blendName(noteIds),
+      detail: noteIds.map(id => NOTES.find(n => n.id === id).name).join(', ') +
+              ' · ' + blend.sizeMl + ' ml · intensity ' + blend.intensity + '/5',
+      price: calcBlendPrice(noteIds, blend.sizeMl, blend.intensity),
+      img: 'assets/bottle.jpg',
+    });
+    openDrawer(true);
+  };
+  renderBlend();
+
+  /* ---------- Collection rail ---------- */
+  const FAMILY_LABEL = { oud: 'Oud', floral: 'Floral', warm: 'Warm & Amber' };
+  function renderRail(family) {
+    const list = PRODUCTS.filter(p => family === 'all' || p.family === family);
+    $('#rail').innerHTML = list.map(p =>
+      '<article class="rail-card"><div class="img-wrap"><img src="' + p.img + '" alt="' + p.name + ' perfume" loading="lazy" draggable="false"></div>' +
+      '<div class="rc-body"><span class="rc-family">' + FAMILY_LABEL[p.family] + ' · 50 ml</span>' +
+      '<h3>' + p.name + '</h3><p>' + p.notes + '</p>' +
+      '<div class="rc-foot"><span class="price">' + aed(p.price) + '</span>' +
+      '<button class="add-cart" data-add="' + p.id + '">Add</button></div></div></article>'
+    ).join('');
+    document.querySelectorAll('[data-add]').forEach(b => b.onclick = () => {
+      const p = PRODUCTS.find(x => x.id === b.dataset.add);
+      addToCart({ id: p.id, name: p.name, detail: p.notes + ' · 50 ml', price: p.price, img: p.img });
+    });
+  }
+  renderRail('all');
+  $('#family-tabs').addEventListener('click', e => {
+    const tab = e.target.closest('.tab'); if (!tab) return;
+    document.querySelectorAll('#family-tabs .tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    renderRail(tab.dataset.family);
+    $('#rail').scrollTo({ left: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
+  });
+
+  const rail = $('#rail');
+  $('#rail-next').onclick = () => rail.scrollBy({ left: 430, behavior: reducedMotion ? 'auto' : 'smooth' });
+  $('#rail-prev').onclick = () => rail.scrollBy({ left: -430, behavior: reducedMotion ? 'auto' : 'smooth' });
+  let dragging = false, startX = 0, startScroll = 0, moved = false;
+  rail.addEventListener('pointerdown', e => { dragging = true; moved = false; startX = e.clientX; startScroll = rail.scrollLeft; rail.classList.add('dragging'); });
+  addEventListener('pointermove', e => {
+    if (!dragging) return;
+    if (Math.abs(e.clientX - startX) > 6) moved = true;
+    rail.scrollLeft = startScroll - (e.clientX - startX);
+  });
+  addEventListener('pointerup', () => { dragging = false; rail.classList.remove('dragging'); });
+  rail.addEventListener('click', e => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+
+  /* ---------- Drawer ---------- */
+  const drawer = $('#drawer'), shade = $('#drawer-shade');
+  function openDrawer(o) { drawer.classList.toggle('on', o); shade.classList.toggle('on', o); }
+  $('#cart-btn').onclick = () => openDrawer(true);
+  $('#drawer-close').onclick = () => openDrawer(false);
+  shade.onclick = () => openDrawer(false);
+  addEventListener('keydown', e => { if (e.key === 'Escape') openDrawer(false); });
+  $('#drawer-order').onclick = () => {
+    openDrawer(false);
+    document.querySelector('#order').scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
+    setTimeout(() => $('#o-name').focus({ preventScroll: true }), reducedMotion ? 50 : 800);
+  };
+
+  /* ---------- Order via WhatsApp ---------- */
+  $('#order-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const items = [...cart.values()];
+    if (!items.length) { toast('Your bag is empty'); return; }
+    const lines = [
+      'DesertRose Perfumes — Order (demo prices, AED)',
+      'Name: ' + $('#o-name').value,
+      'City: ' + $('#o-city').value,
+      'Delivery: ' + $('#o-delivery').value,
+      '',
+      ...items.map(i => '• ' + i.name + ' (' + i.detail + ') x' + i.qty + ' — ' + aed(i.price * i.qty)),
+      '',
+      'Total: ' + aed(cartTotal()),
+      'Please confirm final price and delivery.',
+    ];
+    open('https://wa.me/923012481127?text=' + encodeURIComponent(lines.join('\n')), '_blank');
+    toast('Opening WhatsApp with your order');
+  });
+
+  renderCart(false);
+}
